@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>До свободы</title>
+<meta name="claude:search" content="Страничка с обратным отсчётом дней до свободы. Крупное число оставшихся дней, гирлянда тибетских молитвенных флажков, где один флажок равен одному дню, и кнопка «Получить мудрость», которая показывает новую цитату поддержки. За числом медленно вращается мандала из 137 точек, каждая мудрость зажигает одну. Рассветное небо над Гималаями, индиго и шафран.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+/* Раскладка: один экран, рассвет над хребтом. Сверху вниз: число дней, гирлянда флажков, мудрость, горы. */
+:root {
+  color-scheme: dark;
+  --night: #121735;
+  --dusk: #3a2a5e;
+  --rose: #b9506b;
+  --saffron: #f3a53c;
+  --maroon: #7b2030;
+  --snow: #f6f0e8;
+  --snow-dim: rgba(246, 240, 232, .72);
+  --panel: rgba(18, 23, 53, .58);
+  --line: rgba(246, 240, 232, .22);
+  --flag-blue: #3b7be0;
+  --flag-white: #f6f0e8;
+  --flag-red: #d8443f;
+  --flag-green: #2fa468;
+  --flag-yellow: #f4c53d;
+  --display: "Forum", "Cormorant Garamond", Georgia, serif;
+  --body: "Golos Text", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 16px;
+  color: var(--snow);
+  background: linear-gradient(180deg, var(--night) 0%, #1d1f4a 28%, var(--dusk) 52%, var(--rose) 76%, var(--saffron) 92%) fixed var(--night);
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+.stars {
+  position: fixed; inset: 0 0 55% 0; pointer-events: none; opacity: .8;
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, var(--snow) 50%, transparent 51%),
+    radial-gradient(1px 1px at 27% 42%, var(--snow) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 41% 12%, var(--snow) 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 30%, var(--snow) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 73% 16%, var(--snow) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 38%, var(--snow) 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 62%, var(--snow) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 94% 8%, var(--snow) 50%, transparent 51%);
+}
+main {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 2.25rem) 1.5rem;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+.eyebrow {
+  margin: 0;
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--snow-dim);
+}
+.count { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+.mandala {
+  position: absolute; left: 50%; top: 44%; z-index: -1;
+  width: min(92vw, 400px); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none; overflow: visible;
+}
+.mandala g { animation: turn 360s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.dot { fill: var(--snow); opacity: .2; transition: fill .8s ease, opacity .8s ease; }
+.dot.lit { fill: var(--saffron); opacity: 1; }
+.meter { margin: 0; font-size: .8rem; color: var(--snow-dim); font-variant-numeric: tabular-nums; }
+.meter b { font-weight: 600; color: var(--saffron); }
+.days {
+  font-family: var(--display);
+  font-size: clamp(7.5rem, 38vw, 12rem);
+  line-height: .86;
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 0 60px rgba(243, 165, 60, .35);
+}
+.unit {
+  font-family: var(--display);
+  font-size: 1.75rem;
+  letter-spacing: .04em;
+}
+.next {
+  margin: .6rem 0 0;
+  font-size: .9rem;
+  color: var(--snow-dim);
+}
+.next b { font-weight: 600; color: var(--saffron); font-variant-numeric: tabular-nums; }
+
+.flags { width: 100%; display: flex; flex-direction: column; gap: .35rem; }
+.flags svg { width: 100%; height: auto; display: block; overflow: visible; }
+.flags .rope { fill: none; stroke: var(--snow-dim); stroke-width: 1.5; }
+.flag { transform-box: fill-box; transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite; }
+.flag.gone { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 4; animation: none; }
+@keyframes sway { 0%, 100% { transform: skewX(-5deg); } 50% { transform: skewX(6deg); } }
+.flags p { margin: 0; font-size: .8rem; color: var(--snow-dim); }
+
+.wisdom {
+  width: 100%;
+  padding: 1.5rem 1.25rem 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+.quote {
+  margin: 0;
+  min-height: 5.4em;
+  display: flex;
+  align-items: center;
+  font-family: var(--display);
+  font-size: clamp(1.3rem, 5.4vw, 1.6rem);
+  line-height: 1.35;
+  text-wrap: balance;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.quote.out { opacity: 0; transform: translateY(6px); }
+.btn {
+  font: 600 1rem var(--body);
+  color: var(--night);
+  background: var(--saffron);
+  border: 0;
+  border-radius: 999px;
+  padding: .95rem 1.9rem;
+  cursor: pointer;
+  box-shadow: 0 0 0 6px rgba(243, 165, 60, .16);
+  transition: transform .15s ease, box-shadow .2s ease;
+}
+.btn:hover { box-shadow: 0 0 0 9px rgba(243, 165, 60, .2); }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible { outline: 2px solid var(--snow); outline-offset: 4px; }
+
+.range { position: relative; width: 100%; height: clamp(130px, 24vh, 230px); flex: none; }
+.range::before {
+  content: ""; position: absolute; left: 50%; top: -30%; width: min(520px, 110%); aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 226, 160, .75) 0%, rgba(243, 165, 60, .35) 28%, transparent 62%);
+}
+.range svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.far { fill: #c98aa0; }
+.far-snow { fill: var(--snow); opacity: .85; }
+.mid { fill: #5a2f5e; }
+.near { fill: var(--night); }
+.vow {
+  position: absolute; left: 0; right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + .9rem);
+  margin: 0; padding: 0 16px;
+  font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--snow-dim); text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flag { animation: none; }
+  .mandala g { animation: none; }
+  .quote { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<main>
+  <p class="eyebrow">До свободы</p>
+
+  <div class="count" aria-live="polite">
+    <svg class="mandala" id="mandala" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+    <span class="days" id="days">23</span>
+    <span class="unit" id="unit">дня</span>
+    <p class="next" id="next">следующий флажок улетит через <b id="clock">00:00:00</b></p>
+  </div>
+
+  <div class="flags">
+    <svg id="flags" viewBox="0 0 1000 120" role="img" aria-label="Гирлянда молитвенных флажков, по одному на каждый оставшийся день"></svg>
+    <p>Один флажок — один день. Каждую полночь ветер уносит ещё один.</p>
+  </div>
+
+  <section class="wisdom">
+    <p class="quote" id="quote" aria-live="polite">«Осталось совсем немного. Перевал уже виден, просто иди.»</p>
+    <button class="btn" id="wise" type="button">Получить мудрость</button>
+    <p class="meter" id="meter">Каждая мудрость зажигает точку мандалы · <b>0 из 137</b></p>
+  </section>
+</main>
+
+<div class="range" aria-hidden="true">
+  <svg viewBox="0 0 1200 300" preserveAspectRatio="none">
+    <polygon class="far" points="0,300 0,170 110,110 200,160 330,40 430,130 540,80 650,150 790,30 900,120 1010,70 1120,140 1200,100 1200,300"/>
+    <polygon class="far-snow" points="330,40 372,78 345,72 322,92 296,71"/>
+    <polygon class="far-snow" points="790,30 836,72 806,64 782,88 752,62"/>
+    <polygon class="far-snow" points="540,80 572,100 548,98 528,112 512,98"/>
+    <polygon class="mid" points="0,300 0,220 140,160 260,215 400,140 520,205 660,150 800,215 940,165 1080,210 1200,170 1200,300"/>
+    <polygon class="near" points="0,300 0,255 180,215 340,262 520,222 700,268 880,228 1040,264 1200,232 1200,300"/>
+  </svg>
+  <p class="vow">Ноль звонков · ноль ответственности · только жизнь</p>
+</div>
+
+<script>
+// День свободы: 31 декабря 2026 (8 декабря осталось 23 дня).
+const FREEDOM = new Date(2026, 11, 31);
+const TOTAL = 23;
+const FLAG_COLORS = ['var(--flag-blue)', 'var(--flag-white)', 'var(--flag-red)', 'var(--flag-green)', 'var(--flag-yellow)'];
+
+const QUOTES = [
+  'Осталось совсем немного. Перевал уже виден, просто иди.',
+  'Скоро телефон замолчит, и ты услышишь, как звучит твоя собственная жизнь.',
+  'Монах не торопит рассвет. Он встаёт пораньше и ждёт его с чаем.',
+  'Ноль звонков. Ноль ответственности. Одна жизнь, и вся твоя.',
+  'Каждый день, который ты сейчас дожимаешь, покупает тебе утро в горах.',
+  'Бог не спрашивает отчётов. Ему достаточно, что ты пришёл.',
+  'Свобода уже собрала рюкзак и ждёт тебя у двери.',
+  'Это дорога домой, к себе.',
+  'Жизнь как чистый эксперимент: никаких гипотез, просто смотришь, что будет.',
+  'На высоте четырёх тысяч метров никто не спросит, где презентация.',
+  'Потерпи ещё чуть-чуть. Последние шаги к перевалу самые тяжёлые и самые короткие.',
+  'Скоро твоим единственным дедлайном станет закат.',
+  'Мечты исполняют. И ты свою уже почти исполнил.',
+  'Ветер сам прочитает молитвы с флажков. Тебе останется только дышать.',
+  'Ещё несколько рассветов, и дальше будильник ставит только солнце.',
+  'Ты уже прошёл самое длинное. Осталось самое красивое.',
+  'В монастыре нет слова «срочно». Скоро его не будет и у тебя.',
+  'Тишина ждёт тебя терпеливо. Она никуда не спешит.',
+  'Скоро единственным входящим будет ветер с перевала.',
+  'Усталость пройдёт. А утро над Гималаями останется с тобой навсегда.',
+  'Ты столько лет отвечал за всё. Скоро будешь отвечать только за свой чай.',
+  'Бог слышит лучше, когда вокруг тихо. Тишина уже близко.',
+  'Дыши. Сегодня ты на один день ближе, чем вчера.',
+  'Гора не стала ниже. Просто ты уже почти наверху.',
+  'Скоро в твоём календаре останется одно слово: жить.',
+  'Кто дошёл до ворот, тот почти внутри. Ты уже у ворот.',
+  'Твоя мечта ждала долго. Ей осталось подождать совсем чуть-чуть.',
+  'Ни планёрок, ни отчётов. Небо, горы и ты.',
+  'Всё, что ты сейчас несёшь, скоро можно будет поставить на землю.',
+  'Свобода тихая. Ты узнаешь её по тому, как расслабятся плечи.',
+  'Ещё немного, и «надо» сменится на «хочу».',
+  'Колокол в горах звонит никому и всем сразу. Скоро услышишь.',
+  'Ты заслужил это каждым своим днём.',
+  'Эксперимент начинается скоро. Условие одно: быть живым.',
+  'Там, куда ты идёшь, время измеряют чашками чая.',
+  'Сегодняшний день тоже часть пути. Пройди его спокойно.',
+  'Скоро ты проснёшься и поймёшь, что никуда не нужно.',
+  'Путь в тысячу ли почти пройден. Остались последние шаги.',
+  'Бог ведёт тебя за руку. Даже в те дни, когда ты этого не чувствуешь.',
+  'Телефон в режиме «в горах». Навсегда, если захочешь.',
+  'Держись. Финишная прямая всегда кажется длиннее, чем она есть.',
+  'Скоро ты будешь должен миру только одно: свою радость.',
+  'Флажки выцветают на ветру. Так молитвы уходят в небо.',
+  'Ты выбираешь жизнь. Смелее решения не бывает.',
+  'Впереди утро, в котором тебя никто не ждёт. И это лучшая новость.',
+  'Простая еда, чистый воздух, ясная голова. Уже скоро.',
+  'Каждый прожитый день закрывается навсегда. Назад идти не придётся.',
+  'Тибет стоял тысячи лет. Он подождёт тебя ещё немного.',
+  'Скоро твоим главным собеседником станет горная река.',
+  'Ты почти свободен. Улыбнись, уже можно.'
+];
+
+function plural(n, one, few, many) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return one;
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+  return many;
+}
+
+function daysLeft(now) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((FREEDOM - today) / 86400000);
+}
+
+function drawFlags(left) {
+  const svg = document.getElementById('flags');
+  const ropeY = t => 10 + 4 * 46 * t * (1 - t);
+  let html = '<path class="rope" d="M0,10 Q500,102 1000,10"/>';
+  const gone = TOTAL - Math.max(0, Math.min(TOTAL, left));
+  for (let i = 0; i < TOTAL; i++) {
+    const t = (i + 0.5) / TOTAL;
+    const x = 12 + t * 976, y = ropeY(t);
+    const slope = Math.atan2(4 * 46 * (1 - 2 * t), 976) * 180 / Math.PI;
+    const cls = i < gone ? 'flag gone' : 'flag';
+    const fill = i < gone ? '' : ` fill="${FLAG_COLORS[i % 5]}"`;
+    html += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${slope.toFixed(1)})">` +
+      `<rect class="${cls}" x="-16" y="0" width="32" height="40"${fill} style="animation-delay:${(-i * 0.31).toFixed(2)}s"/></g>`;
+  }
+  svg.innerHTML = html;
+}
+
+let shownDays = null;
+function tick() {
+  const now = new Date();
+  const left = daysLeft(now);
+  if (left !== shownDays) {
+    shownDays = left;
+    if (left > 0) {
+      document.getElementById('days').textContent = left;
+      document.getElementById('unit').textContent = plural(left, 'день', 'дня', 'дней');
+    } else {
+      document.getElementById('days').textContent = '0';
+      document.getElementById('unit').textContent = 'Свобода';
+      document.getElementById('next').textContent = 'Все флажки улетели. Теперь только жизнь.';
+    }
+    drawFlags(left);
+  }
+  if (left > 0) {
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const s = Math.max(0, Math.floor((midnight - now) / 1000));
+    const p = n => String(n).padStart(2, '0');
+    const clock = document.getElementById('clock');
+    if (clock) clock.textContent = `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
+  }
+}
+tick();
+setInterval(tick, 1000);
+
+// Мудрость: перемешанная колода, без повторов подряд.
+let deck = [], last = QUOTES[0];
+function nextQuote() {
+  if (!deck.length) {
+    deck = QUOTES.slice().sort(() => Math.random() - 0.5);
+    if (deck[deck.length - 1] === last) deck.unshift(deck.pop());
+  }
+  last = deck.pop();
+  return last;
+}
+// Мандала 137: 137 точек, каждая повёрнута на золотой угол 137,5°.
+// Каждая полученная мудрость зажигает одну точку, от края к центру.
+const N = 137, GOLDEN = 137.508 * Math.PI / 180, KEY = 'svoboda137';
+const FINALE = '137 из 137. Мандала собрана. Её точки повёрнуты на 137,5°: так природа укладывает семена подсолнуха. Твоё число вшито в саму жизнь.';
+let lit = 0;
+try { lit = Math.max(0, Math.min(N, parseInt(localStorage.getItem(KEY), 10) || 0)); } catch (e) {}
+
+let dotsHtml = '<g>';
+for (let i = 0; i < N; i++) {
+  const r = 16.4 * Math.sqrt(i + 0.5), a = i * GOLDEN;
+  dotsHtml += `<circle class="dot" cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="2.7"/>`;
+}
+document.getElementById('mandala').innerHTML = dotsHtml + '</g>';
+const dots = document.querySelectorAll('#mandala .dot');
+const meter = document.getElementById('meter');
+function paintMandala() {
+  dots.forEach((d, i) => d.classList.toggle('lit', i >= N - lit));
+  meter.innerHTML = lit >= N
+    ? 'Мандала собрана · <b>137 из 137</b>'
+    : `Каждая мудрость зажигает точку мандалы · <b>${lit} из 137</b>`;
+}
+paintMandala();
+
+const quoteEl = document.getElementById('quote');
+document.getElementById('wise').addEventListener('click', () => {
+  let finale = false;
+  if (lit < N) {
+    lit++;
+    finale = lit === N;
+    try { localStorage.setItem(KEY, String(lit)); } catch (e) {}
+    paintMandala();
+  }
+  quoteEl.classList.add('out');
+  setTimeout(() => {
+    quoteEl.textContent = finale ? FINALE : '«' + nextQuote() + '»';
+    quoteEl.classList.remove('out');
+  }, 300);
+});
+</script>
+</body>
+</html>
